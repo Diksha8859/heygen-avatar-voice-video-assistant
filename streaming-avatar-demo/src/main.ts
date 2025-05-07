@@ -15,7 +15,6 @@ let openaiAssistant: OpenAIAssistant | null = null;
 const videoElement = document.getElementById("avatarVideo") as HTMLVideoElement;
 const startButton = document.getElementById("startSession") as HTMLButtonElement;
 const endButton = document.getElementById("endSession") as HTMLButtonElement;
-const speakButton = document.getElementById("speakButton") as HTMLButtonElement;
 const userInput = document.getElementById("userInput") as HTMLInputElement;
 const recordButton = document.getElementById("recordButton") as HTMLButtonElement;
 const recordingStatus = document.getElementById("recordingStatus") as HTMLParagraphElement;
@@ -52,7 +51,6 @@ async function initializeAvatarSession() {
     avatar = new StreamingAvatar({ token });
 
     // Initialize OpenAI Assistant
-    // Replace OpenAI API config with Azure config
       const azureApiKey = import.meta.env.VITE_AZURE_OPENAI_API_KEY;
       const azureEndpoint = import.meta.env.VITE_AZURE_OPENAI_ENDPOINT;
       const azureDeploymentName = import.meta.env.VITE_AZURE_OPENAI_DEPLOYMENT_NAME;
@@ -102,8 +100,10 @@ function initializeAudioRecorder() {
     },
     async (transcribedText) => {
       try {
-        // Display transcribed text in input (optional)
-        userInput.value = transcribedText;
+        if (userInput) {
+          userInput.value = transcribedText;
+        }
+        
 
         if (openaiAssistant && avatar) {
           const response = await openaiAssistant.getResponse(transcribedText);
@@ -156,23 +156,7 @@ async function terminateAvatarSession() {
   avatar = null;
 }
 
-// Handle speaking event
-async function handleSpeak() {
-  if (avatar && openaiAssistant && userInput.value) {
-    try {
-      const response = await openaiAssistant.getResponse(userInput.value);
-      await avatar.speak({
-        text: response,
-        taskType: TaskType.REPEAT,
-      });
-    } catch (error) {
-      console.error("Error getting response:", error);
-    }
-    userInput.value = ""; // Clear input after speaking
-  }
-}
 // Event listeners for buttons
 startButton.addEventListener("click", initializeAvatarSession);
 endButton.addEventListener("click", terminateAvatarSession);
-speakButton.addEventListener("click", handleSpeak);
 recordButton.addEventListener("click", toggleRecording);
