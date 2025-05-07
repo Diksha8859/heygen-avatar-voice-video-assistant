@@ -21,6 +21,7 @@
       <!-- Video Section -->
       <article style="width: fit-content">
         <video id="avatarVideo" autoplay playsinline></video>
+        <canvas id="avatarCanvas"></canvas> <!-- This is new -->
       </article>
 
       <!-- Controls Section -->
@@ -30,23 +31,18 @@
           <button id="endSession" disabled>End Session</button>
         </section>
 
-        <section role="group">
-          <input
-            type="text"
-            id="userInput"
-            placeholder="Type something to talk to the avatar..."
-            aria-label="User input"
-          />
-          <button id="speakButton" role="button">Speak</button>
-        </section>
 
-        <!-- Add this after your existing buttons -->
         <section role="group">
           <button id="recordButton">Start Recording</button>
         </section>
 
         <div>
           <p id="recordingStatus"></p>
+        </div>
+
+        <div class="chromakey-toggle">
+          <input type="checkbox" id="chromaKeyToggle" />
+          <label for="chromaKeyToggle">Enable Chroma Keying</label>
         </div>
       </section>
     </main>

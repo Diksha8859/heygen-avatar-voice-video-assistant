@@ -14,7 +14,9 @@
   },
   "dependencies": {
     "@heygen/streaming-avatar": "^2.0.14",
+    "dotenv": "^16.5.0",
     "livekit-client": "^2.11.4",
+    "mongodb": "^6.16.0",
     "openai": "^4.97.0"
   }
 }
