@@ -1,49 +1,41 @@
-import OpenAI from "openai";
-
 export class OpenAIAssistant {
-  private client: OpenAI;
-  private deploymentName: string;
+  private ragEndpoint: string;
   private systemPrompt: string;
 
-  constructor(apiKey: string, azureEndpoint: string, deploymentName: string) {
-    this.client = new OpenAI({
-      apiKey: apiKey,
-      baseURL: `${azureEndpoint}/openai/deployments/${deploymentName}`,
-      defaultQuery: { "api-version": "2024-02-15-preview" },
-      defaultHeaders: { "api-key": apiKey },
-      dangerouslyAllowBrowser: true,
-    });
-
-    this.deploymentName = deploymentName;
-
-    this.systemPrompt = `You are an English tutor. Help students improve their language skills by:
-      - Correcting mistakes in grammar and vocabulary
-      - Explaining concepts with examples
-      - Engaging in conversation practice
-      - Providing learning suggestions
-      Be friendly, adapt to student's level, and always give concise answers.`;
-  }
-
-  async initialize(): Promise<void> {
-    return;
+  constructor(ragEndpoint: string) {
+    this.ragEndpoint = ragEndpoint;
+    this.systemPrompt = `You are an English tutor. Help students improve their spoken and written English using clear, friendly responses. Always correct mistakes gently and give brief explanations if needed.`;
+    console.log(`OpenAIAssistant initialized with endpoint: ${this.ragEndpoint}`);
   }
 
   async getResponse(userMessage: string): Promise<string> {
+    console.log(`Sending query to RAG backend: "${userMessage}"`);
     try {
-      const chatCompletion = await this.client.chat.completions.create({
-        model: this.deploymentName, 
-        messages: [
-          { role: "system", content: this.systemPrompt },
-          { role: "user", content: userMessage },
-        ],
-        temperature: 0.7,
+      const response = await fetch(this.ragEndpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          query: userMessage,
+          system_prompt: this.systemPrompt,
+        }),
       });
-      
 
-      return chatCompletion.choices[0]?.message?.content || "No response.";
-    } catch (err: any) {
-      console.error("Azure OpenAI error:", err);
-      return "Sorry, something went wrong.";
+      console.log(`Received response status: ${response.status}`);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("RAG backend returned error:", response.status, errorText);
+        return `Error: Could not get a response from RAG backend. Status ${response.status}`;
+      }
+
+      const data: { answer?: string } = await response.json();
+      console.log("RAG backend answered:", data.answer);
+      return data.answer ?? "No response from RAG backend.";
+    } catch (err) {
+      console.error("RAG backend error:", err);
+      return "Backend error.";
     }
   }
 }

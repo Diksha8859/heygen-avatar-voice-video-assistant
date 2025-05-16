@@ -8,7 +8,6 @@ import { OpenAIAssistant } from "./openai-assistant";
 import { AudioRecorder } from "./audio-handlers";
 import { setupChromaKey } from "./chromaKey";
 
-// DOM Elements
 const canvasElement = document.getElementById("avatarCanvas") as HTMLCanvasElement;
 const chromaKeyToggle = document.getElementById("chromaKeyToggle") as HTMLInputElement;
 const videoElement = document.getElementById("avatarVideo") as HTMLVideoElement;
@@ -18,7 +17,6 @@ const userInput = document.getElementById("userInput") as HTMLInputElement;
 const recordButton = document.getElementById("recordButton") as HTMLButtonElement;
 const recordingStatus = document.getElementById("recordingStatus") as HTMLParagraphElement;
 
-// State Variables
 let avatar: StreamingAvatar | null = null;
 let openaiAssistant: OpenAIAssistant | null = null;
 let audioRecorder: AudioRecorder | null = null;
@@ -26,9 +24,6 @@ let stopChromaKeyProcessing: (() => void) | null = null;
 let sessionData: any = null;
 let isRecording = false;
 
-/**
- * Fetch access token for HeyGen avatar streaming.
- */
 async function fetchAccessToken(): Promise<string> {
   const apiKey = import.meta.env.VITE_HEYGEN_API_KEY;
   const response = await fetch("https://api.heygen.com/v1/streaming.create_token", {
@@ -44,9 +39,6 @@ async function fetchAccessToken(): Promise<string> {
   return data.token;
 }
 
-/**
- * Initialize the avatar streaming session.
- */
 async function initializeAvatarSession() {
   startButton.disabled = true;
 
@@ -54,12 +46,8 @@ async function initializeAvatarSession() {
     const token = await fetchAccessToken();
     avatar = new StreamingAvatar({ token });
 
-    const azureApiKey = import.meta.env.VITE_AZURE_OPENAI_API_KEY;
-    const azureEndpoint = import.meta.env.VITE_AZURE_OPENAI_ENDPOINT;
-    const azureDeploymentName = import.meta.env.VITE_AZURE_OPENAI_DEPLOYMENT_NAME;
-
-    openaiAssistant = new OpenAIAssistant(azureApiKey, azureEndpoint, azureDeploymentName);
-    await openaiAssistant.initialize();
+    // Use your backend rag endpoint here
+    openaiAssistant = new OpenAIAssistant("http://localhost:8000/rag");
 
     avatar.on(StreamingEvents.STREAM_READY, handleStreamReady);
     avatar.on(StreamingEvents.STREAM_DISCONNECTED, handleStreamDisconnected);
@@ -80,9 +68,6 @@ async function initializeAvatarSession() {
   }
 }
 
-/**
- * Handle when avatar stream is ready.
- */
 function handleStreamReady(event: any) {
   if (event.detail && videoElement) {
     videoElement.srcObject = event.detail;
@@ -95,9 +80,6 @@ function handleStreamReady(event: any) {
   }
 }
 
-/**
- * Handle avatar stream disconnection.
- */
 function handleStreamDisconnected() {
   console.log("Stream disconnected");
 
@@ -114,9 +96,6 @@ function handleStreamDisconnected() {
   endButton.disabled = true;
 }
 
-/**
- * Terminate the avatar session.
- */
 async function terminateAvatarSession() {
   if (!avatar || !sessionData) return;
 
@@ -131,9 +110,6 @@ async function terminateAvatarSession() {
   avatar = null;
 }
 
-/**
- * Initialize audio recorder with transcription and avatar response.
- */
 function initializeAudioRecorder() {
   audioRecorder = new AudioRecorder(
     (status) => {
@@ -159,9 +135,6 @@ function initializeAudioRecorder() {
   );
 }
 
-/**
- * Toggle audio recording state.
- */
 async function toggleRecording() {
   if (!audioRecorder) {
     initializeAudioRecorder();
@@ -178,9 +151,6 @@ async function toggleRecording() {
   }
 }
 
-/**
- * Update chroma key effect based on toggle.
- */
 function updateChromaKeyState() {
   if (!videoElement.srcObject) return;
 
@@ -205,7 +175,6 @@ function updateChromaKeyState() {
   }
 }
 
-// Event Listeners
 startButton.addEventListener("click", initializeAvatarSession);
 endButton.addEventListener("click", terminateAvatarSession);
 recordButton.addEventListener("click", toggleRecording);
