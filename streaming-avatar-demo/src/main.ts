@@ -54,7 +54,7 @@ async function initializeAvatarSession() {
 
     sessionData = await avatar.createStartAvatar({
       quality: AvatarQuality.High,
-      avatarName: "default",
+      avatarName: "Katya_CasualLook_public",
       disableIdleTimeout: true,
       language: "en",
     });
